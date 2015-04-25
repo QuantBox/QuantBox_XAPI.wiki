@@ -1,17 +1,19 @@
 # 设计理念Zen Of XAPIs
 
 1. 列队。
+
 抽象上，所有的XAPIs项目的设计都遵循：指令入队消息列队，回调指令消息列队，而且二者设计上是对称的(处女座style)。
 列队的设计是采用多生产者，单消费者的无锁消息列队，消息头文件是MsgQueue.h。无锁列队在本项目历史上采用了多个版本(至少4个)。最后，伟大的FV建议采用ArrayLockFreeQueue.h这个无锁列队。因为，它简单并且容易调试错误。
 
 2. 线程。
+
 所有的XAPIs函数（API函数和SPI回调函数），都在MsgQueue.h内部的一个线程中执行。
 
 3. 接口的出入口
+
 静态函数XRequest,是各个对象的入队消息函数接口,详见ApiHeader.h头文件.
 各个XAPI都需要注册一个XResponse的静态回调函数.
 两个出入口的参数一致,是对称的(处女座style again).
 虽然一行代码和公式,都会导致读者减半,但伟大的FV还是不得不列出下面一行函数类型声明,就是上面提到的XRequest和XResponse函数的类型是:
-typedef void* (__stdcall *fnOnRespone) (char type, void* pApi1, void* pApi2, double double1, double double2, void* ptr1,int size1, void* ptr2,int size2, void* ptr3,int size3);
+`typedef void* (__stdcall *fnOnRespone) (char type, void* pApi1, void* pApi2, double double1, double double2, void* ptr1,int size1, void* ptr2,int size2, void* ptr3,int size3);`
 第一个输入参数代表出入指令类型,后面的两个pApi一般没固定类型,主要用于装对象或者消息列队对象.两组double参数主要是用来装返回值.三组ptr,size主要用于装回调消息内容的,ptr放指针,size放该数据的大小校验.
-

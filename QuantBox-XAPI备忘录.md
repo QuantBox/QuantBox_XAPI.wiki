@@ -11,7 +11,7 @@
 
 ### 接口的出入口
 
-静态函数XRequest,是各个对象的入队消息函数接口,详见ApiHeader.h头文件.
+静态函数XRequest,是各个柜台接口对象的入队消息函数接口,详见ApiHeader.h头文件.
 各个XAPI都需要注册一个XResponse的静态回调函数.
 两个出入口的参数一致,是对称的(处女座style again).
 虽然一行代码和公式,都会导致读者减半,但伟大的FV还是不得不列出下面一行函数类型声明,就是上面提到的XRequest和XResponse函数的类型是:
@@ -19,3 +19,11 @@
 `typedef void* (__stdcall *fnOnRespone) (char type, void* pApi1, void* pApi2, double double1, double double2, void* ptr1,int size1, void* ptr2,int size2, void* ptr3,int size3);`
 
 第一个输入参数代表出入指令类型,后面的两个pApi一般没固定类型,主要用于装对象或者消息列队对象.两组double参数主要是用来装返回值.三组ptr,size主要用于装回调消息内容的,ptr放指针,size放该数据的大小校验.
+
+# XAPIs的C封装
+
+XAPIs系列项目支持多个不同的股票期货柜台项目,为了方便做到能够对已经编译好的柜台接口进行调用,XAPIs在设计其统一的C封装接口的时候,调用必须依赖于下列执行4步骤,详细细节参看XApiC.h头文件:
+1. `X_LoadLib` 输入参数XAPIs柜台接口库文件绝对地址或者相对文件地址,返回这个库的内存指针plib地址
+2. `X_GetFunction` 输入1.中的返回值pLib指针,和"接口出入口"中提到的指令入口XRequest函数名,用于取得XAPIs柜台封装接口的函数指针返回值pFun
+3. `X_***` 系列其它的C接口,输入参数都是2.中的pFun和细化了相应的柜台指令接口参数类型
+4. `X_FreeLib` 你懂得

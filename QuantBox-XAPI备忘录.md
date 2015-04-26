@@ -35,7 +35,7 @@ XAPIs系列项目支持多个不同的股票期货柜台项目,为了方便做�
 
 在上面XAPIs的C封装的基础上,重新组织了指令接口形成了C++的封装.主要的信息在QuantBox_XAPI的XApiCpp.h头文件中.我们要在自己的C++项目中使用所有XAPIs柜台封装接口,直接从这个头文件开始.具体的Demo详见子项目QuantBox_XAPI_TEST中的QuantBox_XAPI_TEST.cpp实现文件.这个比较简单.
 
-虽然比较简单,伟大的FV还是罗说一下,具体还是看Demo比较清楚.
+虽然比较简单,伟大的FV还是啰嗦一下,具体还是看Demo比较清楚.
 
 1. 整个封装参考期货行业接口标准CTP的设计.我们包含进来XApiCpp.h头文件,
 2. 然后继承CXSpi类,实现自己想要对回调数据的处理逻辑类CXSpiImpl.
@@ -44,3 +44,10 @@ XAPIs系列项目支持多个不同的股票期货柜台项目,为了方便做�
 5. 然后把类CXSpiImpl对象pCXSpiImpl注册到CXApi对象上,即pCXApi->RegisterSpi(pCXSpiImpl);
 6. 然后,pCXApi->Connect连接柜台,这个时候CXApi才进行柜台接口对象的创建,并注册类的静态方法回调函数过去;这个静态方法,对返回的对象和消息指令类型进行分发.
 
+# XAPIs的C#封装
+
+C#封装项目在本项目的历史上是早于C/C++的封装的,C#的封装在子项目QuantBox.XAPI中.因此C#的封装并没有基于前面的两个,而是独立的,但封装的思想是相似的.C#的封装采用的是P/Invoke加Marshal的模式进行的,这种方法直接加载各个柜台XAPIs接口封装的动态库.这种模式是不如C++/CLI的封装运行速度快.
+
+XAPIs的所有的封装方式都依赖于XAPIs上述提到的设计理念的.都要牢牢把握一个中心两个基本点,一个中心是统一的动态加载库,两个基本点是,入口函数`XRequest`和出口回调函数`XResponse`。C#的封装同样遵循一个中心两个基本点,一个中心见InvokeBase.cs以及它的windows和linux的动态库加载派生类DllInvoke.cs和SoInvoke.cs。这三个文件做的事儿就是要实现这一个中心和两个基本点，就是加载动态库进来和取到函数指针地址。真正统一这个理念的工作是在Proxy.cs里面实现的，它负责调用上面的Invoke系列方法，以及取得XRequest函数指针地址。回调函数接口的XResponse的注册,是在BaseApi.cs中的Connect方法中实现的。BaseApi.cs的派生类XApi.cs以及其它的几个同样开头的cs文件中,实现回调函数分发以及回调函数数据从unmanaged数据用Marshal方式转换成managed的数据.XApi.cs中的回调函数使用的是函数指针的方法.如果要使用事件触发的方式回调的话,请使用XApiWrapper.cs这个类.他在XApi.cs的基础上做了处理.
+
+那么如何使用C#版的封装呢,看下QuantBox.XAPI项目中的program.cs里面有详细的Demo.这个比较简单.
